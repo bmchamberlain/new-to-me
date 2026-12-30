@@ -56,6 +56,10 @@ With Node.js installed:
 node --test
 ```
 
+## Licence
+
+[MIT](LICENSE)
+
 ---
 
 Not affiliated with BG Stats or BoardGameGeek. The tier list idea was inspired by [BGG Tools](https://bggtools.streamlit.app/).
