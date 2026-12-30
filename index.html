@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>New to me</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#171b1a);--card:light-dark(#fff,#222827);--ink:light-dark(#1b2422,#e8eeec);
+--dim:light-dark(#5a6865,#9baaa6);--line:light-dark(#d5dcda,#36403d);--accent:light-dark(#0b6b57,#63cfb3);--on:light-dark(#fff,#10201c)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Fira Sans",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:24px 20px 80px}
+h1{font-size:26px;margin:0}h2{font-size:17px;margin:28px 0 8px}
+p{margin:6px 0;max-width:75ch}.dim{color:var(--dim)}
+button,select,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--accent)}
+:focus-visible,.file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#start{border:2px dashed var(--line);border-radius:10px;padding:36px 28px;margin-top:20px}
+#start ol{padding-left:20px;margin:10px 0 22px}
+body.over #start,body.over #app{outline:3px solid var(--accent);outline-offset:8px;border-radius:8px}
+.opts{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;margin:18px 0 6px}
+#error{color:light-dark(#a3261b,#ff9d92);font-weight:600}
+.tier{display:grid;grid-template-columns:92px 1fr;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:6px;overflow:hidden}
+.label{border:0;border-radius:0;color:#1d2422;font-weight:700;font-size:20px;text-align:center;width:100%;padding:4px;min-width:0;font-family:inherit}
+.zone{display:flex;flex-wrap:wrap;gap:8px;padding:8px;min-height:96px;align-content:flex-start}
+.zone.hot{box-shadow:inset 0 0 0 2px var(--accent)}
+#pool{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.wrap{position:relative;width:104px}
+.card{width:104px;height:124px;padding:0;overflow:hidden;display:flex;flex-direction:column;position:relative;cursor:grab;border-radius:6px;background:var(--bg)}
+.card img{width:100%;height:82px;object-fit:cover;display:block;pointer-events:none}
+.card span.n{flex:1;display:flex;align-items:center;justify-content:center;padding:2px 5px;font-size:12px;line-height:1.2;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+.card .rank{position:absolute;left:4px;top:4px;background:#14211e;color:#fff;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700}
+.card.sel{outline:3px solid var(--accent);outline-offset:1px}
+.wrap.before::before{content:"";position:absolute;left:-6px;top:0;bottom:0;width:4px;background:var(--accent);border-radius:2px}
+.x{position:absolute;right:3px;top:3px;width:22px;height:22px;padding:0;line-height:1;opacity:0}
+.wrap:hover .x,.x:focus-visible{opacity:1}
+#list{padding-left:0;list-style:none;columns:2 340px;margin:0}
+#list li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+#list b{min-width:28px;text-align:right;font-variant-numeric:tabular-nums}#list .dim{margin-left:auto;white-space:nowrap}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:3px 7px;user-select:all}
+details{margin-top:10px}#odd li{margin:3px 0}
+</style>
+</head>
+<body><main>
+<header><h1 id="title">New to me</h1>
+<div><label class="file" id="reimport" hidden>Import a newer export<input type="file" accept=".json,application/json"></label></div></header>
+<p id="error" role="alert" hidden></p>
+
+<section id="start">
+  <strong>Import your BG Stats plays</strong>
+  <ol><li>In BG Stats, open Settings, then Export, import and backup, and export your data.</li>
+  <li>Get the .json file onto this computer.</li><li>Choose it below, or drop it anywhere on this page.</li></ol>
+  <label class="file primary">Choose export file<input type="file" accept=".json,application/json"></label>
+  <p class="dim" style="margin-top:18px">Your plays stay in this browser. Only cover images are loaded from the internet.</p>
+</section>
+
+<section id="app" hidden>
+  <div class="opts">
+    <label>Year <select id="year"></select></label>
+    <label>I am <select id="me"></select></label>
+    <label>New means <select id="method"><option value="history">no play logged before</option><option value="flag">marked ✨ in BG Stats</option><option value="either">either one</option></select></label>
+    <label><input type="checkbox" id="exp"> Include expansions</label>
+  </div>
+  <p id="summary" class="dim"></p>
+  <details id="odd" hidden><summary></summary><ul></ul></details>
+  <h2>Tiers</h2>
+  <p class="dim">Drag games into tiers, best on the left. Or click a game, then click where it goes. Click a tier's name to change it.</p>
+  <div id="tiers"></div>
+  <h2 id="poolhead"></h2>
+  <div id="pool" class="zone"></div>
+  <p><button id="restore" hidden></button></p>
+  <h2>Ranked list</h2>
+  <p id="empty" class="dim">Games appear here in order once you put them in tiers.</p>
+  <ol id="list"></ol>
+  <p id="exports"><button id="png" class="primary">Save as image</button> <button data-copy="text">Copy as text</button> <button data-copy="bgg">Copy as BGG post</button> <span id="copied" class="dim" role="status"></span></p>
+  <div id="nohelper" hidden>
+    <p>To include covers, run this in a terminal, then click Save as image again:</p>
+    <p><code id="cmd"></code></p>
+    <p><button id="plain">Save without covers</button></p>
+  </div>
+</section>
+</main>
+<script src="newtome.js"></script>
+<script>
+const $ = s => document.querySelector(s), KEY = 'new-to-me';
+const TIERS = [['S','#f28b82'],['A','#f7b26a'],['B','#f5d76e'],['C','#b9d977'],['D','#7fcdb0'],['F','#8fb4e3']];
+const blank = () => ({ tiers: TIERS.map(([name, color]) => ({ name, color, items: [] })), removed: [] });
+// state.export keeps only the fields that are used; state.boards holds one board per year.
+let state = { export: null, me: null, year: null, method: 'history', exp: false, boards: {} };
+let summary, shown = new Map(), selected = null, dragged = null;
+try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+
+function fail(msg) { $('#error').textContent = msg || ''; $('#error').hidden = !msg; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch { fail('The browser could not save your list. Copy it below before you close this page.'); }
+}
+const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+function slim(d) {
+  return { me: d.userInfo?.meRefId ?? null,
+    games: d.games.map(g => pick(g, ['id','uuid','bggId','name','bggName','bggYear','urlThumb','isExpansion','isBaseGame'])),
+    players: d.players.map(p => pick(p, ['id','uuid','name'])),
+    plays: d.plays.map(p => ({ gameRefId: p.gameRefId, playDate: p.playDate,
+      playerScores: (p.playerScores || []).map(s => ({ playerRefId: s.playerRefId, ...(s.newPlayer ? { newPlayer: true } : {}) })),
+      ...(p.expansionPlays?.length ? { expansionPlays: p.expansionPlays.map(e => ({ gameRefId: e.gameRefId })) } : {}) })) };
+}
+async function load(file) {
+  if (!file) return;
+  try {
+    let data;
+    try { data = JSON.parse(await file.text()); } catch { throw new Error('That file is not JSON. Choose the .json file exported from BG Stats.'); }
+    NewToMe.check(data);
+    if (!data.plays.length) throw new Error('That export has no plays in it.');
+    state.export = slim(data);
+    const ids = data.players.map(p => p.id);
+    if (ids.includes(state.export.me)) state.me = state.export.me;
+    else { // "This is Me" isn't set: guess the player in the most plays, and let it be changed
+      const n = {}; for (const p of data.plays) for (const s of p.playerScores || []) n[s.playerRefId] = (n[s.playerRefId] || 0) + 1;
+      state.me = ids.sort((a, b) => (n[b] || 0) - (n[a] || 0))[0] ?? null;
+    }
+    fail(); save(); render();
+  } catch (e) { fail(e.message); }
+}
+
+const board = () => state.boards[state.year] ??= blank();
+const placed = () => board().tiers.flatMap(t => t.items).filter(k => shown.has(k));
+// Games hidden by the options keep their place on the board, so changing options loses nothing.
+function move(key, tier, before) {
+  const b = board();
+  for (const t of b.tiers) t.items = t.items.filter(k => k !== key);
+  b.removed = b.removed.filter(k => k !== key);
+  if (tier === 'removed') b.removed.push(key);
+  else if (tier != null) { const it = b.tiers[tier].items, i = it.indexOf(before); it.splice(i < 0 ? it.length : i, 0, key); }
+  selected = null; save(); draw();
+}
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const clearMarks = () => document.querySelectorAll('.hot,.before').forEach(e => e.classList.remove('hot', 'before'));
+
+function card(g, tier, rank) {
+  const b = el('button', { className: 'card' + (selected === g.key ? ' sel' : ''), draggable: true,
+    title: `${g.name}\nFirst played ${g.first}\n${g.plays} ${g.plays === 1 ? 'play' : 'plays'} in ${state.year}` });
+  b.setAttribute('aria-pressed', selected === g.key);
+  if (g.thumb) { const i = el('img', { src: g.thumb, alt: '', loading: 'lazy' }); i.onerror = () => i.remove(); b.append(i); }
+  b.append(el('span', { className: 'n', textContent: g.name }));
+  if (rank) b.append(el('span', { className: 'rank', textContent: rank }));
+  const w = el('div', { className: 'wrap' }, b);
+  const x = el('button', { className: 'x', textContent: '×', title: 'Take off the list' });
+  x.setAttribute('aria-label', `Take ${g.name} off the list`);
+  x.onclick = e => { e.stopPropagation(); move(g.key, 'removed'); };
+  w.append(x);
+  b.onclick = e => { e.stopPropagation();
+    if (selected && selected !== g.key) move(selected, tier, g.key);
+    else { selected = selected ? null : g.key; draw(); } };
+  b.ondragstart = e => { dragged = g.key; e.dataTransfer.setData('text/plain', g.name); e.dataTransfer.effectAllowed = 'move'; };
+  b.ondragend = () => { dragged = null; clearMarks(); };
+  w.ondragover = e => { if (!dragged || tier == null) return; e.preventDefault(); e.stopPropagation(); clearMarks(); w.classList.add('before'); };
+  w.ondrop = e => { if (!dragged || tier == null) return; e.preventDefault(); e.stopPropagation(); if (dragged !== g.key) move(dragged, tier, g.key); else clearMarks(); };
+  return w;
+}
+function zone(z, tier) {
+  z.onclick = () => selected && move(selected, tier);
+  z.ondragover = e => { if (!dragged) return; e.preventDefault(); clearMarks(); z.classList.add('hot'); };
+  z.ondrop = e => { if (!dragged) return; e.preventDefault(); move(dragged, tier); };
+  return z;
+}
+function draw() {
+  const b = board(), order = placed();
+  $('#tiers').replaceChildren(...b.tiers.map((t, i) => {
+    const name = el('input', { className: 'label', value: t.name, maxLength: 20 });
+    name.style.background = t.color; name.setAttribute('aria-label', `Name of tier ${i + 1}`);
+    name.onchange = () => { t.name = name.value.trim() || TIERS[i][0]; save(); draw(); };
+    return el('div', { className: 'tier' }, name, zone(el('div', { className: 'zone' },
+      ...t.items.filter(k => shown.has(k)).map(k => card(shown.get(k), i, order.indexOf(k) + 1))), i));
+  }));
+  const inTier = new Set(order), off = b.removed.filter(k => shown.has(k));
+  const pool = [...shown.values()].filter(g => !inTier.has(g.key) && !off.includes(g.key));
+  zone($('#pool'), null).replaceChildren(...pool.map(g => card(g, null)));
+  $('#poolhead').textContent = `Not ranked (${pool.length})`;
+  $('#restore').hidden = !off.length;
+  $('#restore').textContent = `Bring back ${off.length} removed ${off.length === 1 ? 'game' : 'games'}`;
+  $('#list').replaceChildren(...order.map((k, i) => { const g = shown.get(k);
+    return el('li', {}, el('b', { textContent: i + 1 }), el('span', { textContent: g.name }),
+      el('span', { className: 'dim', textContent: `${b.tiers.find(t => t.items.includes(k)).name}, ${g.plays} ${g.plays === 1 ? 'play' : 'plays'}` })); }));
+  $('#empty').hidden = !!order.length; $('#exports').hidden = !order.length;
+  if (!order.length) $('#nohelper').hidden = true;
+}
+function render() {
+  const has = !!state.export;
+  $('#start').hidden = has; $('#app').hidden = !has; $('#reimport').hidden = !has;
+  if (!has) return;
+  summary = NewToMe.summarize(state.export, state.me);
+  const now = String(new Date().getFullYear()), years = summary.years.length ? summary.years : [now];
+  if (!years.includes(state.year)) state.year = years.includes(now) ? now : years[0];
+  $('#year').replaceChildren(...years.map(y => new Option(y, y, false, y === state.year)));
+  $('#me').replaceChildren(...state.export.players.map(p => new Option(p.name || 'Unnamed', p.id, false, p.id === state.me)));
+  $('#method').value = state.method; $('#exp').checked = state.exp;
+  const list = NewToMe.newIn(summary, state.year, state.method, state.exp);
+  shown = new Map(list.map(g => [g.key, g])); selected = null;
+  document.title = $('#title').textContent = `New to me in ${state.year}`;
+  $('#summary').textContent = `${list.length} new ${list.length === 1 ? 'game' : 'games'} in ${state.year}. ` +
+    (summary.since ? `Compared with your plays back to ${summary.since}. Anything you only played before then will look new.` : 'This player has no plays.') +
+    (summary.undated ? ` Skipped ${summary.undated} plays with no date.` : '');
+  // Where the ✨ mark and the play history disagree (only useful if ✨ is used that year)
+  const either = NewToMe.newIn(summary, state.year, 'either', state.exp);
+  const odd = either.some(g => g.byFlag) ? either.filter(g => g.byFlag !== g.byHistory) : [];
+  $('#odd').hidden = !odd.length;
+  $('#odd summary').textContent = `${odd.length} ${odd.length === 1 ? 'game' : 'games'} where your ✨ marks and your play history disagree`;
+  $('#odd ul').replaceChildren(...odd.map(g => el('li', { textContent: g.byFlag
+    ? `${g.name}: marked ✨ in ${state.year}, but first logged ${g.first}` : `${g.name}: first logged ${g.first}, but not marked ✨` })));
+  draw();
+}
+function exportText(kind) {
+  const b = board(), title = `New to me in ${state.year}`; let n = 0;
+  const out = [kind === 'bgg' ? `[b]${title}[/b]` : title];
+  for (const t of b.tiers) { const items = t.items.filter(k => shown.has(k)); if (!items.length) continue;
+    out.push('', kind === 'bgg' ? `[b]${t.name}[/b]` : t.name);
+    for (const k of items) { const g = shown.get(k); out.push(`${++n}. ` + (kind === 'bgg' && g.bggId ? `[thing=${g.bggId}]${g.name}[/thing]` : g.name)); } }
+  return out.join('\n');
+}
+// BGG's covers can't be drawn into a saved image directly, so covers.py passes them along.
+const HELPER = 'http://127.0.0.1:8377';
+async function fetchCovers(games, progress) {
+  const out = new Map(), queue = games.filter(g => g.thumb); let done = 0;
+  const worker = async () => { for (let g; g = queue.shift();) {
+    try { const r = await fetch(`${HELPER}/cover?u=${encodeURIComponent(g.thumb)}`);
+      if (r.ok) out.set(g.key, await createImageBitmap(await r.blob())); } catch {}
+    progress(++done); } };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return out;
+}
+function wrapText(c, text, width, max) {
+  const lines = []; let line = '';
+  for (const word of text.split(/\s+/)) {
+    const next = line ? line + ' ' + word : word;
+    if (line && c.measureText(next).width > width) { lines.push(line); line = word; } else line = next;
+  }
+  lines.push(line);
+  const cut = lines.length > max; if (cut) lines.length = max;
+  return lines.map((l, i) => {
+    const dots = cut && i === max - 1;
+    if (!dots && c.measureText(l).width <= width) return l;
+    while (l && c.measureText(l + '…').width > width) l = l.slice(0, -1);
+    return l + '…'; });
+}
+function drawImage(covers) {
+  const css = getComputedStyle(document.body), font = css.fontFamily, dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const [bg, row, ink, line] = dark ? ['#171b1a', '#222827', '#e8eeec', '#36403d'] : ['#f3f5f4', '#ffffff', '#1b2422', '#d5dcda'];
+  const W = 1200, M = 24, LABEL = 110, CW = 112, CH = 132, IMG = 90, GAP = 8, cols = Math.floor((W - 2 * M - LABEL - GAP) / (CW + GAP));
+  const tiers = board().tiers.map(t => ({ ...t, items: t.items.filter(k => shown.has(k)) })).filter(t => t.items.length);
+  const heightOf = t => Math.ceil(t.items.length / cols) * (CH + GAP) + GAP;
+  const cv = document.createElement('canvas'), H = 84 + tiers.reduce((h, t) => h + heightOf(t) + 6, 0) + M - 6;
+  cv.width = W * 2; cv.height = H * 2;
+  const c = cv.getContext('2d'); c.scale(2, 2); c.textBaseline = 'middle';
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = ink; c.font = `700 30px ${font}`; c.fillText(`New to me in ${state.year}`, M, 44);
+  c.textAlign = 'center';
+  let y = 84, n = 0;
+  for (const t of tiers) {
+    const h = heightOf(t);
+    c.fillStyle = row; c.fillRect(M, y, W - 2 * M, h);
+    c.fillStyle = t.color; c.fillRect(M, y, LABEL, h);
+    c.fillStyle = '#1d2422'; let size = 30;
+    do c.font = `700 ${size}px ${font}`; while (size-- > 13 && t.name.split(/\s+/).some(w => c.measureText(w).width > LABEL - 12));
+    const lab = wrapText(c, t.name, LABEL - 12, 4), lh = (size + 1) * 1.15;
+    lab.forEach((l, i) => c.fillText(l, M + LABEL / 2, y + h / 2 + (i - (lab.length - 1) / 2) * lh));
+    t.items.forEach((k, i) => {
+      const g = shown.get(k), x = M + LABEL + GAP + (i % cols) * (CW + GAP), top = y + GAP + Math.floor(i / cols) * (CH + GAP), im = covers.get(k);
+      c.save(); c.beginPath(); c.roundRect(x, top, CW, CH, 6); c.clip();
+      c.fillStyle = bg; c.fillRect(x, top, CW, CH);
+      if (im) { const s = Math.max(CW / im.width, IMG / im.height), sw = CW / s, sh = IMG / s;
+        c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, top, CW, IMG); }
+      c.fillStyle = ink; c.font = `13px ${font}`;
+      const lines = wrapText(c, g.name, CW - 10, im ? 2 : 5), mid = im ? top + IMG + (CH - IMG) / 2 : top + CH / 2 + 6;
+      lines.forEach((l, j) => c.fillText(l, x + CW / 2, mid + (j - (lines.length - 1) / 2) * 16));
+      c.font = `700 13px ${font}`; const rank = String(++n), bw = c.measureText(rank).width + 12;
+      c.fillStyle = '#14211e'; c.beginPath(); c.roundRect(x + 4, top + 4, bw, 20, 4); c.fill();
+      c.fillStyle = '#fff'; c.fillText(rank, x + 4 + bw / 2, top + 14.5);
+      c.restore(); c.strokeStyle = line; c.beginPath(); c.roundRect(x, top, CW, CH, 6); c.stroke();
+    });
+    y += h + 6;
+  }
+  return cv;
+}
+async function saveImage(withCovers) {
+  const say = t => $('#copied').textContent = t, games = placed().map(k => shown.get(k));
+  if (withCovers && games.some(g => g.thumb)) {
+    let up = false;
+    try { up = await (await fetch(HELPER + '/ping')).text() === 'new-to-me'; } catch {}
+    $('#nohelper').hidden = up;
+    if (!up) return;
+  }
+  $('#png').disabled = $('#plain').disabled = true;
+  try {
+    const want = games.filter(g => g.thumb).length;
+    const covers = withCovers ? await fetchCovers(games, n => say(`Loading covers: ${n} of ${want}`)) : new Map();
+    const blob = await new Promise(r => drawImage(covers).toBlob(r, 'image/png'));
+    if (!blob) throw new Error('too big');
+    const a = el('a', { href: URL.createObjectURL(blob), download: `new-to-me-${state.year}.png` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const missing = want - covers.size;
+    say(withCovers && missing ? `Saved. BGG did not return ${missing} ${missing === 1 ? 'cover' : 'covers'}.` : 'Saved to your downloads');
+  } catch { say('The image could not be made.'); }
+  finally { $('#png').disabled = $('#plain').disabled = false; }
+}
+$('#cmd').textContent = location.protocol === 'file:'
+  ? `python3 '${decodeURIComponent(location.pathname).replace(/[^/]*$/, 'covers.py').replaceAll("'", "'\\''")}'` : 'python3 covers.py';
+$('#png').onclick = () => saveImage(true);
+$('#plain').onclick = () => saveImage(false);
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+  const text = exportText(b.dataset.copy);
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = el('textarea', { value: text }); document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  $('#copied').textContent = 'Copied'; setTimeout(() => $('#copied').textContent = '', 2000);
+});
+document.querySelectorAll('input[type=file]').forEach(i => i.onchange = () => { load(i.files[0]); i.value = ''; });
+$('#year').onchange = e => { state.year = e.target.value; save(); render(); };
+$('#me').onchange = e => { state.me = state.export.players[e.target.selectedIndex].id; save(); render(); };
+$('#method').onchange = e => { state.method = e.target.value; save(); render(); };
+$('#exp').onchange = e => { state.exp = e.target.checked; save(); render(); };
+$('#restore').onclick = () => { const b = board(); b.removed = b.removed.filter(k => !shown.has(k)); save(); draw(); };
+const isFile = e => [...e.dataTransfer.types].includes('Files');
+addEventListener('dragover', e => { if (isFile(e)) { e.preventDefault(); document.body.classList.add('over'); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+addEventListener('drop', e => { if (isFile(e)) { e.preventDefault(); document.body.classList.remove('over'); load(e.dataTransfer.files[0]); } });
+render();
+</script>
+</body></html>

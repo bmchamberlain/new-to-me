@@ -1,0 +1,5 @@
+# BG Stats exports hold your plays and other players' names
+*.json
+*.bgsplay
+new-to-me-*.png
+__pycache__/
